@@ -52,32 +52,37 @@ export function WalletSendDialog(props: WalletSendDialogProps) {
   const [transactionData, setTransactionData] = useState({} as Transaction);
   const [successOpen, setSuccessOpen] = useState(false);
   const onSubmit: ElementsSubmitHandler<SendTransactionFormInput> = async (data) => {
-    const res = await onSendTransaction({
-      destinationAddress: data.destinationAddress,
-      amounts: [data.amount],
-      tokenId: data.tokenId,
-      walletId: wallet.id,
-      refId: data.note,
-      fee: {
-        type: 'level',
-        config: {
-          feeLevel: 'MEDIUM',
+    try {
+      const res = await onSendTransaction({
+        destinationAddress: data.destinationAddress,
+        amounts: [data.amount],
+        tokenId: data.tokenId,
+        walletId: wallet.id,
+        refId: data.note,
+        fee: {
+          type: 'level',
+          config: {
+            feeLevel: 'MEDIUM',
+          },
         },
-      },
-    } as CreateTransactionInput);
+      } as CreateTransactionInput);
 
-    if ((res as unknown as ErrorResponse)?.error) {
-      setServerError(new Error((res as unknown as ErrorResponse).error));
-      return;
-    }
+      if ((res as unknown as ErrorResponse)?.error) {
+        setServerError(new Error((res as unknown as ErrorResponse).error));
+        return;
+      }
 
-    const tx = res as Transaction;
+      const tx = res as Transaction;
 
-    setTransactionData({ state: tx.state } as Transaction);
-    setOpen(false);
-    setSuccessOpen(true);
-    if (typeof onSent === 'function') {
-      onSent(tx);
+      setTransactionData({ state: tx.state } as Transaction);
+      setOpen(false);
+      setSuccessOpen(true);
+      if (typeof onSent === 'function') {
+        onSent(tx);
+      }
+    } catch (error) {
+      // Catch any errors thrown by callFetch or other async operations
+      setServerError(error instanceof Error ? error : new Error(String(error)));
     }
   };
   const onChangeAddress = (address: string) => {
@@ -95,7 +100,13 @@ export function WalletSendDialog(props: WalletSendDialogProps) {
   };
   return (
     <>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (isOpen) {
+          // Clear any previous server error when opening the dialog
+          setServerError(undefined);
+        }
+      }}>
         <DialogTrigger asChild>
           <Button variant="default" size="sm">
             <ArrowUp /> Send

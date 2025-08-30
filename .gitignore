@@ -7,3 +7,7 @@ tmp
 .github/copilot-instructions.md
 .clinerules
 yarn-error.log
+
+# Devbox development environment
+devbox.json
+devbox.lock

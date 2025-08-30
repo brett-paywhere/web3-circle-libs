@@ -16,8 +16,8 @@
     "url": "git@github.com:ChainSafe/web3-circle-libs.git"
   },
   "scripts": {
-    "demo:dev": "yarn workspace circle-demo-webapp dev",
-    "demo:build": "yarn elements:build && yarn workspace circle-demo-webapp build",
+    "demo:dev": "yarn workspace @chainsafe/circle-demo-webapp dev",
+    "demo:build": "yarn elements:build && yarn workspace @chainsafe/circle-demo-webapp build",
     "elements:build": "yarn workspace @chainsafe/circle-react-elements build",
     "elements:watch": "yarn workspace @chainsafe/circle-react-elements watch",
     "elements:storybook": "yarn workspace @chainsafe/circle-react-elements storybook",
