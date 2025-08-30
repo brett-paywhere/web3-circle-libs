@@ -95,3 +95,30 @@ export const getExplorerUrl = (chain: string, txHash?: string): string => {
   }
   return `${explorer}/tx/${txHash}`;
 };
+
+/**
+ * Copies text to the clipboard using the modern clipboard API with fallback for older browsers.
+ * @param text The text to copy to the clipboard.
+ * @returns Promise that resolves when the text is copied successfully.
+ */
+export const copyToClipboard = async (text: string): Promise<void> => {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      // Fallback for older browsers or non-HTTPS contexts
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    }
+  } catch (error) {
+    console.error('Failed to copy to clipboard:', error);
+    throw error;
+  }
+};

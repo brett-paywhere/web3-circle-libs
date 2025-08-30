@@ -9,6 +9,7 @@ import { shortenAddress } from '~/lib/format';
 import { ElementsWallet } from '~/lib/types';
 
 import { ChainLabel } from '../ChainLabel';
+import { copyToClipboard } from '../../lib/utils';
 
 /**
  * Props for the WalletDetails component
@@ -59,14 +60,18 @@ export function WalletDetails({ wallet, onAddressCopy, children }: WalletDetails
   const walletImage = useMemo(() => makeBlockie(wallet.address), [wallet]);
   const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = () => {
-    void navigator.clipboard.writeText(wallet.address);
-    setCopied(true);
+  const handleCopyToClipboard = async () => {
+    try {
+      await copyToClipboard(wallet.address);
+      setCopied(true);
 
-    setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
 
-    if (typeof onAddressCopy === 'function') {
-      onAddressCopy(wallet.address);
+      if (typeof onAddressCopy === 'function') {
+        onAddressCopy(wallet.address);
+      }
+    } catch (error) {
+      console.error('Failed to copy address:', error);
     }
   };
 
@@ -89,7 +94,7 @@ export function WalletDetails({ wallet, onAddressCopy, children }: WalletDetails
             {shortAddress}
           </span>
 
-          <Button onClick={copyToClipboard} variant="ghost" size="sm">
+          <Button onClick={handleCopyToClipboard} variant="ghost" size="sm">
             {copied ? (
               <Check size={16} strokeWidth={1} />
             ) : (

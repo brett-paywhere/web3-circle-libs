@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Button } from '~/components/ui/button';
 
 import { ChainLabel } from '../ChainLabel';
+import { copyToClipboard } from '../../lib/utils';
 
 /**
  * Props for the WalletReceive component
@@ -37,10 +38,14 @@ export interface WalletReceiveProps {
 export function WalletReceive({ wallet }: WalletReceiveProps) {
   const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = () => {
-    void navigator.clipboard.writeText(wallet.address);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+  const handleCopyToClipboard = async () => {
+    try {
+      await copyToClipboard(wallet.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
+    } catch (error) {
+      console.error('Failed to copy address:', error);
+    }
   };
 
   return (
@@ -56,7 +61,7 @@ export function WalletReceive({ wallet }: WalletReceiveProps) {
       </div>
 
       <div className="text-center">
-        <Button onClick={copyToClipboard}>
+        <Button onClick={handleCopyToClipboard}>
           <Copy /> {copied ? 'Copied!' : 'Copy Address'}
         </Button>
       </div>
